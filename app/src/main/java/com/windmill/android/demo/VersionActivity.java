@@ -21,7 +21,7 @@ public class VersionActivity extends Activity {
 
     private Map<String, String> mAdVersions = new LinkedHashMap<>();
 
-    private String[] mAdNames = {"WindMill", "Sigmob", "优量汇", "穿山甲", "百度", "快手", "布鲁肯", "AdScope", "Tap ADN", "趣盟", "华为lite", "荣耀", "美数", "章鱼", "泛为", "聚推", "旺脉", "vivo_adn", "oppo_adn", "酷盈", "Billowlink"};
+    private String[] mAdNames = {"WindMill", "Sigmob", "优量汇", "穿山甲", "百度", "快手", "布鲁肯", "AdScope", "Tap ADN", "趣盟", "华为lite", "荣耀", "美数", "章鱼", "泛为", "聚推", "旺脉", "vivo_adn", "oppo_adn", "酷盈", "Billowlink", "领摩"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -362,6 +362,18 @@ public class VersionActivity extends Activity {
                         method.setAccessible(true);
                         String invoke = (String) method.invoke(aClass);
                         mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "领摩":
+                    try {
+                        Class aClass = Class.forName("com.adbid.sdk.AdbidSdk");
+                        Field field = aClass.getField("VERSION");
+                        field.setAccessible(true);
+                        String value = (String) field.get(null);
+                        mAdVersions.put(mAdName, value);
                     } catch (Exception e) {
                         mAdVersions.put(mAdName, "NoChannel");
                         e.printStackTrace();

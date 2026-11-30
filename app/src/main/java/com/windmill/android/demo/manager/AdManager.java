@@ -32,6 +32,7 @@ public class AdManager {
             add("泛为");
             add("酷盈");
             add("布鲁肯");
+            add("领摩");
 //            add("Tap ADN");
 //            add("荣耀");
 //            add("HUAWEILITE");
@@ -58,6 +59,7 @@ public class AdManager {
         addFanWeiAdPlacement();
         addKuYingAdPlacement();
         addBuLuKenAdPlacement();
+        addLingMoPlacement();
 //        addTapAdnAdPlacement();
 //        addHonorAdPlacement();
 //        addHuaWeiLiteAdPlacement();
@@ -510,6 +512,30 @@ public class AdManager {
         );
 
         addChannelAdPlacement("布鲁肯", rewardAds, interstitialAds, splashAds, nativeAds, bannerAds);
+    }
+
+    private static void addLingMoPlacement() {
+        List<AdPlacement> rewardAds = createAdPlacements(
+                "领摩_激励视频", "2718664537482236"
+        );
+
+        List<AdPlacement> interstitialAds = createAdPlacements(
+                "领摩_插屏广告", "2236346884357036"
+        );
+
+        List<AdPlacement> splashAds = createAdPlacements(
+                "领摩_开屏广告", "8524166183855629"
+        );
+
+        List<AdPlacement> nativeAds = createAdPlacements(
+                "领摩_原生广告_自渲染", "8298894667168431"
+        );
+
+//        List<AdPlacement> bannerAds = createAdPlacements(
+//                "领摩_横幅广告", "4238454176829823"
+//        );
+
+        addChannelAdPlacement("领摩", rewardAds, interstitialAds, splashAds, nativeAds, null);
     }
 
 //    private static void addTapAdnAdPlacement() {
