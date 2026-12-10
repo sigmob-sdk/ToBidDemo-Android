@@ -21,7 +21,7 @@ public class VersionActivity extends Activity {
 
     private Map<String, String> mAdVersions = new LinkedHashMap<>();
 
-    private String[] mAdNames = {"WindMill", "Sigmob", "穿山甲", "快手", "穿山甲", "快手", "优量汇", "百度", "GroMore", "ToBid ADX", "AdScope", "Tap ADN", "趣盟", "华为", "荣耀", "美数", "章鱼"};
+    private String[] mAdNames = {"WindMill", "Sigmob", "优量汇", "穿山甲", "百度", "快手", "布鲁肯", "AdScope", "Tap ADN", "趣盟", "华为lite", "荣耀", "美数", "章鱼", "泛为", "聚推", "旺脉", "vivo_adn", "oppo_adn", "酷盈", "Billowlink", "领摩"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,7 +106,6 @@ public class VersionActivity extends Activity {
         }
     }
 
-    //   {"WindMill", "Sigmob", "穿山甲", "快手", "穿山甲", "快手", "优量汇", "百度", "GroMore", "ToBid ADX", "AdScope", "Tap ADN", "趣盟", "HUAWEI", "荣耀", "美数", "章鱼"};
     private void initChannelVersion() {
         mAdVersions.clear();
         for (int i = 0; i < mAdNames.length; i++) {
@@ -116,7 +115,6 @@ public class VersionActivity extends Activity {
                     mAdVersions.put(mAdName, WindMillAd.sharedAds().getSdkVersion());
                     break;
                 case "Sigmob":
-                case "ToBid ADX":
                     try {
                         Class aClass = Class.forName("com.sigmob.windad.WindAds");
                         Method method = aClass.getMethod("getVersion");
@@ -129,7 +127,6 @@ public class VersionActivity extends Activity {
                     }
                     break;
                 case "穿山甲":
-                case "GroMore":
                     try {
                         Class ttAdSdk = Class.forName("com.bytedance.sdk.openadsdk.TTAdSdk");
                         Method getAdManager = ttAdSdk.getMethod("getAdManager");
@@ -250,6 +247,133 @@ public class VersionActivity extends Activity {
                         method.setAccessible(true);
                         String invoke = (String) method.invoke(aClass);
                         mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "聚推":
+                    try {
+                        Class aClass = Class.forName("com.jutui.ads.core.JuTuiAdSdk");
+                        Method method = aClass.getMethod("getVersionName");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(aClass);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "旺脉":
+                    try {
+                        Class aClass = Class.forName("com.wangmai.appsdkdex.WMAdSdk");
+                        Method method = aClass.getMethod("getSdkVersion");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(aClass);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "泛为":
+                    try {
+                        Class<?> aClass = Class.forName("com.ptg.adsdk.lib.PtgSDKConfig");
+                        Object configInstance = aClass.getDeclaredConstructor().newInstance();
+                        Method method = aClass.getMethod("getSdkVersionName");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(configInstance);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "酷盈":
+                    try {
+                        Class<?> aClass = Class.forName("com.smartdigimkt.sdk.api.SDMSDK");
+                        java.lang.reflect.Constructor<?> constructor = aClass.getDeclaredConstructor();
+                        constructor.setAccessible(true);
+                        Object sdmSdkInstance = constructor.newInstance();
+                        Method getVersionMethod = aClass.getMethod("getSDKVersion");
+                        getVersionMethod.setAccessible(true);
+                        String invoke = (String) getVersionMethod.invoke(sdmSdkInstance);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "布鲁肯":
+                    try {
+                        Class aClass = Class.forName("com.adprof.sdk.AdprofSdk");
+                        Method method = aClass.getMethod("getVersionName");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(aClass);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "vivo_adn":
+                    try {
+                        Class aClass = Class.forName("com.vivo.mobad.BuildConfig");
+                        Field field = aClass.getField("VERSION_NAME");
+                        field.setAccessible(true);
+                        String value = (String) field.get(null);
+                        mAdVersions.put(mAdName, value);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "oppo_adn":
+                    try {
+                        Class aClass = Class.forName("com.heytap.msp.mobad.api.MobAdManager");
+                        Method getInstance = aClass.getMethod("getInstance");
+                        getInstance.setAccessible(true);
+                        Object manager = getInstance.invoke(aClass);
+                        Method method = aClass.getMethod("getSdkVerName");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(manager);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "Billowlink":
+                    try {
+                        Class aClass = Class.forName("com.billow.sdk.BillowAdSdk");
+                        Method method = aClass.getMethod("getSdkVersionName");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(aClass);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "华为lite":
+                    try {
+                        Class aClass = Class.forName("com.huawei.hms.ads.HwAds");
+                        Method method = aClass.getMethod("getSDKVersion");
+                        method.setAccessible(true);
+                        String invoke = (String) method.invoke(aClass);
+                        mAdVersions.put(mAdName, invoke);
+                    } catch (Exception e) {
+                        mAdVersions.put(mAdName, "NoChannel");
+                        e.printStackTrace();
+                    }
+                    break;
+                case "领摩":
+                    try {
+                        Class aClass = Class.forName("com.adbid.sdk.AdbidSdk");
+                        Field field = aClass.getField("VERSION");
+                        field.setAccessible(true);
+                        String value = (String) field.get(null);
+                        mAdVersions.put(mAdName, value);
                     } catch (Exception e) {
                         mAdVersions.put(mAdName, "NoChannel");
                         e.printStackTrace();

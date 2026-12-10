@@ -21,7 +21,6 @@ import com.windmill.sdk.WindMillAd;
 
 /**
  * Demo首页
- * 四个入口：隐私设置、隐私设备信息控制、SDK初始化、个人信息查询
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -29,6 +28,11 @@ public class MainActivity extends AppCompatActivity {
     private static final int REQUEST_CODE_PHONE_STATE = 1001;
     private static final int REQUEST_CODE_LOCATION = 1002;
     boolean doubleBackToExitPressedOnce = false;
+
+    /**，
+     * 防止用户重复点击启动按钮。
+     */
+    private boolean startCalled = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,25 +75,15 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.bt_sdk_init).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (WindMillAd.sharedAds().isInit()) {
-                    Toast.makeText(MainActivity.this, "SDK已初始化", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(MainActivity.this, AdEntryActivity.class));
-                    return;
-                }
-                SdkInitManager.initSDK(MainActivity.this, new WindMillAd.WindMillAdInitListener() {
-                    @Override
-                    public void onInitSuccess() {
-                        Log.d(TAG, "------onInitSuccess------");
-                        Toast.makeText(MainActivity.this, "初始化成功", Toast.LENGTH_LONG).show();
-                        startActivity(new Intent(MainActivity.this, AdEntryActivity.class));
-                    }
+                initSdk();
+            }
+        });
 
-                    @Override
-                    public void onInitFailed(int i, String s) {
-                        Log.d(TAG, "------onInitFailed------" + i + s);
-                        Toast.makeText(MainActivity.this, "初始化失败：" + s, Toast.LENGTH_LONG).show();
-                    }
-                });
+        // SDK启动
+        findViewById(R.id.bt_sdk_start).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startSdk();
             }
         });
 
@@ -100,6 +94,81 @@ public class MainActivity extends AppCompatActivity {
                 WindMillAd.sharedAds().openPrivacyView(MainActivity.this);
             }
         });
+    }
+
+    /**
+     * 第一步：初始化 SDK
+     */
+    private void initSdk() {
+        WindMillAd ads = WindMillAd.sharedAds();
+
+        if (ads.isStartSuccess()) {
+            Toast.makeText(MainActivity.this, "SDK已启动，无需重复初始化", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (ads.isConfigured()) {
+            Toast.makeText(MainActivity.this, "SDK已初始化，请点击\"SDK启动\"", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            SdkInitManager.initSDK(MainActivity.this);
+        } catch (Exception e) {
+            Log.e(TAG, "------SDK init exception------", e);
+            Toast.makeText(MainActivity.this, "SDK初始化异常：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (ads.isConfigured()) {
+            Log.d(TAG, "------onInitSuccess------");
+            Toast.makeText(MainActivity.this, "SDK初始化成功，请点击\"SDK启动\"", Toast.LENGTH_SHORT).show();
+        } else {
+            Log.d(TAG, "------onInitFailed: isConfigured=false------");
+            Toast.makeText(MainActivity.this, "SDK初始化失败，请检查appId配置", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /**
+     * 第二步：启动 SDK
+     */
+    private void startSdk() {
+        WindMillAd ads = WindMillAd.sharedAds();
+
+        if (ads.isStartSuccess()) {
+            Toast.makeText(MainActivity.this, "SDK已启动", Toast.LENGTH_SHORT).show();
+            enterAdEntry();
+            return;
+        }
+        if (!ads.isConfigured()) {
+            Toast.makeText(MainActivity.this, "请先点击\"SDK初始化\"", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (startCalled) {
+            Toast.makeText(MainActivity.this, "SDK正在启动中，请勿重复点击", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        startCalled = true;
+        Toast.makeText(MainActivity.this, "SDK启动中...", Toast.LENGTH_SHORT).show();
+
+        SdkInitManager.startSDK(new WindMillAd.WindMillAdStartListener() {
+            @Override
+            public void onStartSuccess() {
+                Log.d(TAG, "------onStartSuccess------");
+                Toast.makeText(MainActivity.this, "SDK启动成功", Toast.LENGTH_LONG).show();
+                enterAdEntry();
+            }
+
+            @Override
+            public void onStartFailed(int errorCode, String errorMsg) {
+                Log.d(TAG, "------onStartFailed------" + errorCode + errorMsg);
+                Toast.makeText(MainActivity.this, "SDK启动失败：" + errorMsg, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void enterAdEntry() {
+        startActivity(new Intent(MainActivity.this, AdEntryActivity.class));
     }
 
     @Override

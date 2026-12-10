@@ -107,4 +107,5 @@ dependencies {
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/fanwei')
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/kuying')
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/buluken')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/lingmo')
 }

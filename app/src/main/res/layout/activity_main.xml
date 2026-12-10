@@ -61,6 +61,15 @@
         android:textSize="16sp" />
 
     <Button
+        android:id="@+id/bt_sdk_start"
+        android:layout_width="260dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="20dp"
+        android:gravity="center"
+        android:text="SDK启动"
+        android:textSize="16sp" />
+
+    <Button
         android:id="@+id/bt_privacy_view"
         android:layout_width="260dp"
         android:layout_height="56dp"

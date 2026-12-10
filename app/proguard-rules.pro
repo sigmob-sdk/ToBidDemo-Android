@@ -275,3 +275,8 @@ public *;
 -dontwarn com.adprof.sdk.**
 -keep class com.adprof.sdk.** {*;}
 -keep interface com.adprof.**{ *;}
+
+# 领摩混淆
+-dontwarn com.adbid.**
+-keep class com.adbid.** {*;}
+-keep interface com.adbid.** { *;}
