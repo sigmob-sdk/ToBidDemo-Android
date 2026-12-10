@@ -38,7 +38,7 @@ public class AdEntryActivity extends AppCompatActivity {
         bindButton(R.id.bt_native, NativeAdActivity.class);
 
         // 工具入口
-        bindButton(R.id.bt_version, VersionActivity.class);
+//        bindButton(R.id.bt_version, VersionActivity.class);
         bindButton(R.id.bt_device, DeviceActivity.class);
     }
 

@@ -71,24 +71,23 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.bt_sdk_init).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (WindMillAd.sharedAds().isStartSuccess()) {
-                    Toast.makeText(MainActivity.this, "SDK已启动", Toast.LENGTH_SHORT).show();
+                if (WindMillAd.sharedAds().isInit()) {
+                    Toast.makeText(MainActivity.this, "SDK已初始化", Toast.LENGTH_SHORT).show();
                     startActivity(new Intent(MainActivity.this, AdEntryActivity.class));
                     return;
                 }
-                SdkInitManager.initSDK(MainActivity.this);
-                SdkInitManager.startSDK(new WindMillAd.WindMillAdStartListener() {
+                SdkInitManager.initSDK(MainActivity.this, new WindMillAd.WindMillAdInitListener() {
                     @Override
-                    public void onStartSuccess() {
-                        Log.d(TAG, "------onStartSuccess------");
-                        Toast.makeText(MainActivity.this, "SDK启动成功", Toast.LENGTH_LONG).show();
+                    public void onInitSuccess() {
+                        Log.d(TAG, "------onInitSuccess------");
+                        Toast.makeText(MainActivity.this, "初始化成功", Toast.LENGTH_LONG).show();
                         startActivity(new Intent(MainActivity.this, AdEntryActivity.class));
                     }
 
                     @Override
-                    public void onStartFailed(int errorCode, String errorMsg) {
-                        Log.d(TAG, "------onStartFailed------" + errorCode + errorMsg);
-                        Toast.makeText(MainActivity.this, "SDK启动失败：" + errorMsg, Toast.LENGTH_LONG).show();
+                    public void onInitFailed(int i, String s) {
+                        Log.d(TAG, "------onInitFailed------" + i + s);
+                        Toast.makeText(MainActivity.this, "初始化失败：" + s, Toast.LENGTH_LONG).show();
                     }
                 });
             }

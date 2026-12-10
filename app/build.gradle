@@ -88,5 +88,23 @@ dependencies {
 
     // 本地 SDK（jar / aar）
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
-
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/adscope')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/baidu')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/csj')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/gdt')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/kuaishou')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/meishu')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/qumeng')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/taptap')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/billowlink')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/octopus')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/honor')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/vivo')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/oppoadn')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/huawei-lite')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/jutui')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/wangmai')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/fanwei')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/kuying')
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs/AdNetworks/buluken')
 }

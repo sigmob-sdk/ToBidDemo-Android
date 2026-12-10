@@ -13,7 +13,7 @@ import java.util.List;
 public class SdkInitManager {
 
 
-    public static void initSDK(Context context) {
+    public static void initSDK(Context context,WindMillAd.WindMillAdInitListener listener) {
 
         WindMillAd ads = WindMillAd.sharedAds();
         ads.setDebugEnable(true);
@@ -132,18 +132,14 @@ public class SdkInitManager {
             // SDK版本可能不支持此方法
         }
 
-        ads.init(context.getApplicationContext(), getWmAdConfig(privacySettings));
-    }
-
-    public static void startSDK(WindMillAd.WindMillAdStartListener listener) {
-        WindMillAd.sharedAds().start(listener);
+        ads.startWithAppId(context.getApplicationContext(), "16991", getWmAdConfig(privacySettings), listener);
     }
 
     /**
      * 自定义权限控制器，开发者可以通过实现WMCustomController接口，控制SDK获取用户设备信息的权限开关和获取用户设备信息的接口返回值。
      */
     private static WMAdConfig getWmAdConfig(PrivacySettingManager settings) {
-        return new WMAdConfig.Builder().appId("16991").customController(new WMCustomController() {
+        return new WMAdConfig.Builder().customController(new WMCustomController() {
             @Override
             public boolean isCanUseLocation() {
                 return settings.canUseLocation();
