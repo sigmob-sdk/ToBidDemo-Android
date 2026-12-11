@@ -67,11 +67,12 @@ public class NativeAdUnifiedListActivity extends Activity {
 
 
     private void initListView() {
-        mListView = (LoadMoreListView) findViewById(R.id.unified_native_ad_list);
+        final LoadMoreListView mListViewSnapshot = (LoadMoreListView) findViewById(R.id.unified_native_ad_list);
+        mListView = mListViewSnapshot;
         mData = new ArrayList<>();
         myAdapter = new MyAdapter(this, mData);
-        mListView.setAdapter(myAdapter);
-        mListView.setLoadMoreListener(new ILoadMoreListener() {
+        mListViewSnapshot.setAdapter(myAdapter);
+        mListViewSnapshot.setLoadMoreListener(new ILoadMoreListener() {
             @Override
             public void onLoadMore() {
                 loadListAd();
@@ -92,50 +93,70 @@ public class NativeAdUnifiedListActivity extends Activity {
     private void loadListAd() {
         Log.d("lance", adWidth + "-----------loadListAd-----------" + placementId);
         userID++;
-        if (windNativeUnifiedAd == null) {
-            windNativeUnifiedAd = new WMNativeAd(this, new WMNativeAdRequest(placementId, String.valueOf(userID), null));
+        WMNativeAd windNativeUnifiedAdCurrentSnapshot = windNativeUnifiedAd;
+        if (windNativeUnifiedAdCurrentSnapshot == null) {
+            windNativeUnifiedAdCurrentSnapshot = new WMNativeAd(this, new WMNativeAdRequest(placementId, String.valueOf(userID), null));
+            windNativeUnifiedAd = windNativeUnifiedAdCurrentSnapshot;
         }
 
-        windNativeUnifiedAd.setNativeAdLoadListener(new WMNativeAdLoadListener() {
+        windNativeUnifiedAdCurrentSnapshot.setNativeAdLoadListener(new WMNativeAdLoadListener() {
             @Override
             public void onError(WindMillError error, String placementId) {
-                Log.d("lance", "onError:" + windNativeUnifiedAd.getLoadFailMessages() + ":" + placementId);
-                Toast.makeText(NativeAdUnifiedListActivity.this, "onError:" + windNativeUnifiedAd.getLoadFailMessages(), Toast.LENGTH_SHORT).show();
-                if (mListView != null) {
-                    mListView.setLoadingFinish();
+                final WMNativeAd windNativeUnifiedAdSnapshot = windNativeUnifiedAd;
+                Log.d("lance", "onError:" + (windNativeUnifiedAdSnapshot != null ? windNativeUnifiedAdSnapshot.getLoadFailMessages() : "广告实例已销毁或未加载") + ":" + placementId);
+                Toast.makeText(NativeAdUnifiedListActivity.this, "onError:" + (windNativeUnifiedAdSnapshot != null ? windNativeUnifiedAdSnapshot.getLoadFailMessages() : "广告实例已销毁或未加载"), Toast.LENGTH_SHORT).show();
+                final LoadMoreListView listViewSnapshot = mListView;
+                if (listViewSnapshot != null) {
+                    listViewSnapshot.setLoadingFinish();
                 }
             }
 
             @Override
             public void onFeedAdLoad(List<WMNativeAdData> unifiedADData, String placementId) {
-                if (mListView != null) {
-                    mListView.setLoadingFinish();
+                final LoadMoreListView listViewSnapshot = mListView;
+                if (listViewSnapshot != null) {
+                    listViewSnapshot.setLoadingFinish();
+                }
+                final List<WMNativeAdData> mDataSnapshot = mData;
+                if (mDataSnapshot == null) {
+                    if (unifiedADData != null) {
+                        for (WMNativeAdData adData : unifiedADData) {
+                            if (adData != null) {
+                                adData.destroy();
+                            }
+                        }
+                    }
+                    return;
                 }
                 if (unifiedADData != null && unifiedADData.size() > 0) {
                     Log.d("lance", "onFeedAdLoad:" + unifiedADData.size());
                     for (final WMNativeAdData adData : unifiedADData) {
 
                         for (int i = 0; i < LIST_ITEM_COUNT; i++) {
-                            mData.add(null);
+                            mDataSnapshot.add(null);
                         }
 
-                        int count = mData.size();
-                        mData.set(count - 1, adData);
+                        int count = mDataSnapshot.size();
+                        mDataSnapshot.set(count - 1, adData);
                     }
 
-                    myAdapter.notifyDataSetChanged();
+                    final MyAdapter myAdapterSnapshot = myAdapter;
+                    if (myAdapterSnapshot != null) {
+                        myAdapterSnapshot.notifyDataSetChanged();
+                    }
                 }
             }
         });
 
-        windNativeUnifiedAd.loadAd(DEFAULT_LOAD_COUNT);
+        windNativeUnifiedAdCurrentSnapshot.loadAd(DEFAULT_LOAD_COUNT);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (mData != null) {
-            for (WMNativeAdData ad : mData) {
+        final List<WMNativeAdData> dataSnapshot = this.mData;
+        if (dataSnapshot != null) {
+            for (WMNativeAdData ad : dataSnapshot) {
                 if (ad != null) {
                     ad.destroy();
                 }
@@ -159,12 +180,14 @@ public class NativeAdUnifiedListActivity extends Activity {
 
         @Override
         public int getCount() {
-            return mData.size(); // for test
+            final List<WMNativeAdData> mDataSnapshot = mData;
+            return mDataSnapshot != null ? mDataSnapshot.size() : 0; // for test
         }
 
         @Override
         public WMNativeAdData getItem(int position) {
-            return mData.get(position);
+            final List<WMNativeAdData> mDataSnapshot = mData;
+            return mDataSnapshot != null ? mDataSnapshot.get(position) : null;
         }
 
         @Override

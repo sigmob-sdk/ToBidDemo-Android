@@ -29,9 +29,10 @@ public class NativeAdActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_native);
         // 初始化广告渠道选择器
-        adChannelSelector = findViewById(R.id.ad_channel_selector);
-        adChannelSelector.setAdType(AdManager.AD_TYPE_NATIVE);
-        adChannelSelector.setOnAdPlacementSelectedListener(new AdChannelSelector.OnAdPlacementSelectedListener() {
+        final AdChannelSelector adChannelSelectorSnapshot = findViewById(R.id.ad_channel_selector);
+        adChannelSelector = adChannelSelectorSnapshot;
+        adChannelSelectorSnapshot.setAdType(AdManager.AD_TYPE_NATIVE);
+        adChannelSelectorSnapshot.setOnAdPlacementSelectedListener(new AdChannelSelector.OnAdPlacementSelectedListener() {
             @Override
             public void onAdPlacementSelected(String channel, String placementId, String placementName) {
                 NativeAdActivity.this.channel = channel;

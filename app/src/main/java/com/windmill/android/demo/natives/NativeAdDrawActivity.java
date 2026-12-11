@@ -75,8 +75,9 @@ public class NativeAdDrawActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (mLayoutManager != null) {
-            mLayoutManager.setOnViewPagerListener(null);
+        final ViewPagerLayoutManager layoutManagerSnapshot = this.mLayoutManager;
+        if (layoutManagerSnapshot != null) {
+            layoutManagerSnapshot.setOnViewPagerListener(null);
         }
     }
 
@@ -85,7 +86,8 @@ public class NativeAdDrawActivity extends Activity {
             TestItem.NormalVideo normalVideo = new TestItem.NormalVideo(videos[i], images[i]);
             mDrawList.add(new TestItem(normalVideo, null));
         }
-        mRecyclerAdapter.notifyDataSetChanged();
+        final DrawRecyclerAdapter mRecyclerAdapterSnapshot = mRecyclerAdapter;
+        mRecyclerAdapterSnapshot.notifyDataSetChanged();
     }
 
     /**
@@ -93,11 +95,13 @@ public class NativeAdDrawActivity extends Activity {
      */
     private void loadDrawAd() {
         Log.d("lance", "-----------loadDrawAd-----------");
-        if (nativeUnifiedAd == null) {
-            nativeUnifiedAd = new WMNativeAd(this, new WMNativeAdRequest(placementId, String.valueOf(0), null));
+        WMNativeAd nativeUnifiedAdCurrentSnapshot = nativeUnifiedAd;
+        if (nativeUnifiedAdCurrentSnapshot == null) {
+            nativeUnifiedAdCurrentSnapshot = new WMNativeAd(this, new WMNativeAdRequest(placementId, String.valueOf(0), null));
+            nativeUnifiedAd = nativeUnifiedAdCurrentSnapshot;
         }
 
-        nativeUnifiedAd.setNativeAdLoadListener(new WMNativeAdLoadListener() {
+        nativeUnifiedAdCurrentSnapshot.setNativeAdLoadListener(new WMNativeAdLoadListener() {
             @Override
             public void onError(WindMillError error, String placementId) {
                 Log.d("lance", "----------onError----------:" + error.toString() + ":" + placementId);
@@ -118,23 +122,26 @@ public class NativeAdDrawActivity extends Activity {
                         mDrawList.add(index, new TestItem(null, adData));
                     }
 
-                    mRecyclerAdapter.notifyDataSetChanged();
+                    final DrawRecyclerAdapter mRecyclerAdapterSnapshot = mRecyclerAdapter;
+                    mRecyclerAdapterSnapshot.notifyDataSetChanged();
                 }
             }
         });
-        nativeUnifiedAd.loadAd(DEFAULT_LOAD_COUNT);
+        nativeUnifiedAdCurrentSnapshot.loadAd(DEFAULT_LOAD_COUNT);
     }
 
     private void initView() {
-        mRecyclerView = findViewById(R.id.recycler_view);
+        final RecyclerView mRecyclerViewSnapshot = findViewById(R.id.recycler_view);
+        mRecyclerView = mRecyclerViewSnapshot;
         mLayoutManager = new ViewPagerLayoutManager(this, OrientationHelper.VERTICAL, false);
         mRecyclerAdapter = new DrawRecyclerAdapter(this, mDrawList);
-        mRecyclerView.setLayoutManager(mLayoutManager);
-        mRecyclerView.setAdapter(mRecyclerAdapter);
+        mRecyclerViewSnapshot.setLayoutManager(mLayoutManager);
+        mRecyclerViewSnapshot.setAdapter(mRecyclerAdapter);
     }
 
     private void initListener() {
-        mLayoutManager.setOnViewPagerListener(new OnViewPagerListener() {
+        final ViewPagerLayoutManager mLayoutManagerSnapshot = mLayoutManager;
+        mLayoutManagerSnapshot.setOnViewPagerListener(new OnViewPagerListener() {
             @Override
             public void onInitComplete() {
                 Log.d(TAG, "初始化完成");
@@ -163,7 +170,8 @@ public class NativeAdDrawActivity extends Activity {
     }
 
     private void playVideo() {
-        View itemView = mRecyclerView.getChildAt(0);
+        final RecyclerView mRecyclerViewSnapshot = mRecyclerView;
+        View itemView = mRecyclerViewSnapshot.getChildAt(0);
         if (itemView != null) {
             VideoView videoView = itemView.findViewById(R.id.video_view);
             final ImageView imgThumb = itemView.findViewById(R.id.video_thumb);
@@ -190,7 +198,8 @@ public class NativeAdDrawActivity extends Activity {
     }
 
     private void releaseVideo(int index) {
-        View itemView = mRecyclerView.getChildAt(index);
+        final RecyclerView mRecyclerViewSnapshot = mRecyclerView;
+        View itemView = mRecyclerViewSnapshot.getChildAt(index);
         if (itemView != null) {
             VideoView videoView = itemView.findViewById(R.id.video_view);
             if (videoView == null) {

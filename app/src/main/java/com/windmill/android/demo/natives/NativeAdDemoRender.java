@@ -57,84 +57,93 @@ public class NativeAdDemoRender{
         }
 
         public void updateAdAction(String ctaText) {
-            if (!TextUtils.isEmpty(ctaText)) {
-                //如果拉取广告包含CTA组件，则渲染该组件
-                mCTAButton.setText(ctaText);
-                mCTAButton.setVisibility(View.VISIBLE);
-            } else {
-                mCTAButton.setVisibility(View.INVISIBLE);
-            }
+            //如果拉取广告包含CTA组件，则渲染该组件
+            final Button mCTAButtonSnapshot = mCTAButton;
+            mCTAButtonSnapshot.setText(ctaText);
+            mCTAButtonSnapshot.setVisibility(View.VISIBLE);
         }
 
         public void renderAdView(View view, final WMNativeAdData adData) {
             Context context = view.getContext();
             Log.d("lance", "renderAdView:" + adData.getTitle());
-            img_logo = view.findViewById(R.id.img_logo);
-            ad_logo = view.findViewById(R.id.channel_ad_logo);
-            ad_choice = view.findViewById(R.id.channel_ad_choice);
+            final ImageView img_logoSnapshot = view.findViewById(R.id.img_logo);
+            img_logo = img_logoSnapshot;
+            final ImageView ad_logoSnapshot = view.findViewById(R.id.channel_ad_logo);
+            ad_logo = ad_logoSnapshot;
+            final RelativeLayout ad_choiceSnapshot = view.findViewById(R.id.channel_ad_choice);
+            ad_choice = ad_choiceSnapshot;
             img_dislike = view.findViewById(R.id.iv_dislike);
 
-            text_desc = view.findViewById(R.id.text_desc);
+            final TextView text_descSnapshot = view.findViewById(R.id.text_desc);
+            text_desc = text_descSnapshot;
 
-            mButtonsContainer = view.findViewById(R.id.video_btn_container);
-            mPlayButton = view.findViewById(R.id.btn_play);
-            mPauseButton = view.findViewById(R.id.btn_pause);
-            mStopButton = view.findViewById(R.id.btn_stop);
+            final View mButtonsContainerSnapshot = view.findViewById(R.id.video_btn_container);
+            mButtonsContainer = mButtonsContainerSnapshot;
+            final Button mPlayButtonSnapshot = view.findViewById(R.id.btn_play);
+            mPlayButton = mPlayButtonSnapshot;
+            final Button mPauseButtonSnapshot = view.findViewById(R.id.btn_pause);
+            mPauseButton = mPauseButtonSnapshot;
+            final Button mStopButtonSnapshot = view.findViewById(R.id.btn_stop);
+            mStopButton = mStopButtonSnapshot;
 
-            mMediaViewLayout = view.findViewById(R.id.media_layout);
-            mImagePoster = view.findViewById(R.id.img_poster);
+            final FrameLayout mMediaViewLayoutSnapshot = view.findViewById(R.id.media_layout);
+            mMediaViewLayout = mMediaViewLayoutSnapshot;
+            final ImageView mImagePosterSnapshot = view.findViewById(R.id.img_poster);
+            mImagePoster = mImagePosterSnapshot;
 
-            native_3img_ad_container = view.findViewById(R.id.native_3img_ad_container);
+            final LinearLayout native_3img_ad_containerSnapshot = view.findViewById(R.id.native_3img_ad_container);
+            native_3img_ad_container = native_3img_ad_containerSnapshot;
             img_1 = view.findViewById(R.id.img_1);
             img_2 = view.findViewById(R.id.img_2);
             img_3 = view.findViewById(R.id.img_3);
 
-            text_title = view.findViewById(R.id.text_title);
+            final TextView text_titleSnapshot = view.findViewById(R.id.text_title);
+            text_title = text_titleSnapshot;
             mCTAButton = view.findViewById(R.id.btn_cta);
 
             //渲染UI
             if (!TextUtils.isEmpty(adData.getIconUrl())) {
-                img_logo.setVisibility(View.VISIBLE);
-                Glide.with(context.getApplicationContext()).load(adData.getIconUrl()).into(img_logo);
+                img_logoSnapshot.setVisibility(View.VISIBLE);
+                Glide.with(context.getApplicationContext()).load(adData.getIconUrl()).into(img_logoSnapshot);
             } else {
 //            img_logo.setVisibility(View.GONE);
             }
 
             if (!TextUtils.isEmpty(adData.getTitle())) {
-                text_title.setText(adData.getTitle());
+                text_titleSnapshot.setText(adData.getTitle());
             } else {
-                text_title.setText("点开有惊喜");
+                text_titleSnapshot.setText("点开有惊喜");
             }
 
             if (!TextUtils.isEmpty(adData.getDesc())) {
-                text_desc.setText(adData.getDesc());
+                text_descSnapshot.setText(adData.getDesc());
             } else {
-                text_desc.setText("听说点开它的人都交了好运!");
+                text_descSnapshot.setText("听说点开它的人都交了好运!");
             }
 
             if (adData.getAdLogo() != null) {
-                ad_logo.setVisibility(View.VISIBLE);
-                ad_logo.setImageBitmap(adData.getAdLogo());
+                ad_logoSnapshot.setVisibility(View.VISIBLE);
+                ad_logoSnapshot.setImageBitmap(adData.getAdLogo());
             } else {
-                ad_logo.setVisibility(View.GONE);
+                ad_logoSnapshot.setVisibility(View.GONE);
             }
 
             if (adData.getAdChoice() != null) {
-                ad_choice.setVisibility(View.VISIBLE);
-                ad_choice.removeAllViews();
-                ad_choice.addView(adData.getAdChoice());
+                ad_choiceSnapshot.setVisibility(View.VISIBLE);
+                ad_choiceSnapshot.removeAllViews();
+                ad_choiceSnapshot.addView(adData.getAdChoice());
             } else {
-                ad_choice.setVisibility(View.GONE);
+                ad_choiceSnapshot.setVisibility(View.GONE);
             }
 
             //clickViews数量必须大于等于1
             List<View> clickableViews = new ArrayList<>();
             //可以被点击的view, 也可以把convertView放进来意味item可被点击
-            clickableViews.add(view);
-            ////触发创意广告的view（点击下载或拨打电话）
+//            clickableViews.add(view);
+            //触发创意广告的view（点击下载或拨打电话）
             List<View> creativeViewList = new ArrayList<>();
             // 所有广告类型，注册mDownloadButton的点击事件
-            creativeViewList.add(mCTAButton);
+            clickableViews.add(mCTAButton);
 //        clickableViews.add(mDownloadButton);
 
             List<ImageView> imageViews = new ArrayList<>();
@@ -143,19 +152,21 @@ public class NativeAdDemoRender{
             //ITEM_VIEW_TYPE_LARGE_PIC_AD
             if (patternType == WMNativeAdDataType.NATIVE_SMALL_IMAGE_AD || patternType == WMNativeAdDataType.NATIVE_BIG_IMAGE_AD) {
                 // 双图双文、单图双文：注册mImagePoster的点击事件
-                mImagePoster.setVisibility(View.VISIBLE);
-                mButtonsContainer.setVisibility(View.GONE);
-                native_3img_ad_container.setVisibility(View.GONE);
-                mMediaViewLayout.setVisibility(View.GONE);
-                clickableViews.add(mImagePoster);
-                imageViews.add(mImagePoster);
+                mImagePosterSnapshot.setVisibility(View.VISIBLE);
+                mButtonsContainerSnapshot.setVisibility(View.GONE);
+                native_3img_ad_containerSnapshot.setVisibility(View.GONE);
+                mMediaViewLayoutSnapshot.setVisibility(View.GONE);
+                //可开启素材视频/大图点击
+//                clickableViews.add(mImagePoster);
+                imageViews.add(mImagePosterSnapshot);
             } else if (patternType == WMNativeAdDataType.NATIVE_GROUP_IMAGE_AD) {//IMAGE_MODE_GROUP_IMG
                 // 三小图广告：注册native_3img_ad_container的点击事件
-                native_3img_ad_container.setVisibility(View.VISIBLE);
-                mImagePoster.setVisibility(View.GONE);
-                mButtonsContainer.setVisibility(View.GONE);
-                mMediaViewLayout.setVisibility(View.GONE);
-                clickableViews.add(native_3img_ad_container);
+                native_3img_ad_containerSnapshot.setVisibility(View.VISIBLE);
+                mImagePosterSnapshot.setVisibility(View.GONE);
+                mButtonsContainerSnapshot.setVisibility(View.GONE);
+                mMediaViewLayoutSnapshot.setVisibility(View.GONE);
+                //可开启图片多图点击
+//                clickableViews.add(native_3img_ad_container);
                 imageViews.add(img_1);
                 imageViews.add(img_2);
                 imageViews.add(img_3);
@@ -170,12 +181,12 @@ public class NativeAdDemoRender{
                 adData.bindImageViews(context, imageViews, 0);
             } else if (patternType == WMNativeAdDataType.NATIVE_VIDEO_AD) {
                 // 视频广告，注册mMediaView的点击事件
-                mImagePoster.setVisibility(View.GONE);
-                native_3img_ad_container.setVisibility(View.GONE);
-                mMediaViewLayout.setVisibility(View.VISIBLE);
-                adData.bindMediaView(context, mMediaViewLayout);
+                mImagePosterSnapshot.setVisibility(View.GONE);
+                native_3img_ad_containerSnapshot.setVisibility(View.GONE);
+                mMediaViewLayoutSnapshot.setVisibility(View.VISIBLE);
+                adData.bindMediaView(context, mMediaViewLayoutSnapshot);
 
-                mButtonsContainer.setVisibility(View.VISIBLE);
+                mButtonsContainerSnapshot.setVisibility(View.VISIBLE);
 
                 View.OnClickListener listener = new View.OnClickListener() {
                     @Override
@@ -189,9 +200,9 @@ public class NativeAdDemoRender{
                         }
                     }
                 };
-                mPlayButton.setOnClickListener(listener);
-                mPauseButton.setOnClickListener(listener);
-                mStopButton.setOnClickListener(listener);
+                mPlayButtonSnapshot.setOnClickListener(listener);
+                mPauseButtonSnapshot.setOnClickListener(listener);
+                mStopButtonSnapshot.setOnClickListener(listener);
             }
 
             /**
@@ -208,14 +219,15 @@ public class NativeAdDemoRender{
     }
 
     public void updateAdAction(String ctaText) {
-        if (nativeAdView != null) {
-            nativeAdView.updateAdAction(ctaText);
+        final NativeAdView nativeAdViewSnapshot = this.nativeAdView;
+        if (nativeAdViewSnapshot != null) {
+            nativeAdViewSnapshot.updateAdAction(ctaText);
         }
     }
 
-    private NativeAdDemoRender.NativeAdView nativeAdView;
+    private NativeAdView nativeAdView;
     public View getAdView(Context context, WMNativeAdData nativeAdData) {
-
+        FrameLayout container = new FrameLayout(context);
         View adView;
         switch (nativeAdData.getAdPatternType()) {
             case WMNativeAdDataType.NATIVE_SMALL_IMAGE_AD:
@@ -225,9 +237,11 @@ public class NativeAdDemoRender{
                 adView = LayoutInflater.from(context).inflate(R.layout.native_ad_item_normal, null);
                 break;
         }
-        nativeAdView = new NativeAdView();
-        nativeAdView.renderAdView(adView, nativeAdData);
+        container.addView(adView);
+        final NativeAdView nativeAdViewSnapshot = new NativeAdView();
+        nativeAdView = nativeAdViewSnapshot;
+        nativeAdViewSnapshot.renderAdView(adView, nativeAdData);
 
-        return adView;
+        return container;
     }
 }

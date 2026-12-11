@@ -53,10 +53,11 @@ public class NativeAdUnifiedActivity extends Activity {
 
     private void initCallBack() {
         resetCallBackData();
-        listView = findViewById(R.id.callback_lv);
+        final MyListView listViewSnapshot = findViewById(R.id.callback_lv);
+        listView = listViewSnapshot;
         adapter = new ExpandAdapter(this, callBackDataList);
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+        listViewSnapshot.setAdapter(adapter);
+        listViewSnapshot.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Log.d("lance", "------onItemClick------" + position);
@@ -67,7 +68,8 @@ public class NativeAdUnifiedActivity extends Activity {
                     } else {
                         callItem.set_expand(true);
                     }
-                    adapter.notifyDataSetChanged();
+                    final ExpandAdapter adapterSnapshot = adapter;
+                    adapterSnapshot.notifyDataSetChanged();
                 }
             }
         });
@@ -88,29 +90,33 @@ public class NativeAdUnifiedActivity extends Activity {
         editTextWidth = (EditText) findViewById(R.id.editWidth);
         editTextHeight = (EditText) findViewById(R.id.editHeight);
 
-        checkBoxFullWidth = (CheckBox) findViewById(R.id.checkboxFullWidth);
-        checkBoxAutoHeight = (CheckBox) findViewById(R.id.checkboxAutoHeight);
-        checkBoxFullWidth.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        final CheckBox checkBoxFullWidthSnapshot = (CheckBox) findViewById(R.id.checkboxFullWidth);
+        checkBoxFullWidth = checkBoxFullWidthSnapshot;
+        final CheckBox checkBoxAutoHeightSnapshot = (CheckBox) findViewById(R.id.checkboxAutoHeight);
+        checkBoxAutoHeight = checkBoxAutoHeightSnapshot;
+        checkBoxFullWidthSnapshot.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                final EditText editTextWidthSnapshot = editTextWidth;
                 if (isChecked) {
-                    editTextWidth.setText("0");
-                    editTextWidth.setEnabled(false);
+                    editTextWidthSnapshot.setText("0");
+                    editTextWidthSnapshot.setEnabled(false);
                 } else {
-                    editTextWidth.setText("340");
-                    editTextWidth.setEnabled(true);
+                    editTextWidthSnapshot.setText("340");
+                    editTextWidthSnapshot.setEnabled(true);
                 }
             }
         });
-        checkBoxAutoHeight.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        checkBoxAutoHeightSnapshot.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                final EditText editTextHeightSnapshot = editTextHeight;
                 if (isChecked) {
-                    editTextHeight.setText("0");
-                    editTextHeight.setEnabled(false);
+                    editTextHeightSnapshot.setText("0");
+                    editTextHeightSnapshot.setEnabled(false);
                 } else {
-                    editTextHeight.setText("320");
-                    editTextHeight.setEnabled(true);
+                    editTextHeightSnapshot.setText("320");
+                    editTextHeightSnapshot.setEnabled(true);
                 }
             }
         });
@@ -122,8 +128,9 @@ public class NativeAdUnifiedActivity extends Activity {
         int id = view.getId();
         if (id == R.id.load_native_button) {
             resetCallBackData();
-            if (adapter != null) {
-                adapter.notifyDataSetChanged();
+            final ExpandAdapter adapterSnapshot = this.adapter;
+            if (adapterSnapshot != null) {
+                adapterSnapshot.notifyDataSetChanged();
             }
             //加载原生广告
             loadNativeAd();
@@ -134,8 +141,10 @@ public class NativeAdUnifiedActivity extends Activity {
     }
 
     private boolean checkEditTextEmpty() {
-        String width = editTextWidth.getText().toString();
-        String height = editTextHeight.getText().toString();
+        final EditText editTextWidthSnapshot = editTextWidth;
+        String width = editTextWidthSnapshot.getText().toString();
+        final EditText editTextHeightSnapshot = editTextHeight;
+        String height = editTextHeightSnapshot.getText().toString();
         if (TextUtils.isEmpty(width) || TextUtils.isEmpty(height)) {
             Toast.makeText(this, "请先输入广告位的宽、高！", Toast.LENGTH_SHORT).show();
             return true;
@@ -156,8 +165,10 @@ public class NativeAdUnifiedActivity extends Activity {
             return;
         }
 
-        adWidth = Integer.valueOf(editTextWidth.getText().toString());
-        adHeight = Integer.valueOf(editTextHeight.getText().toString());
+        final EditText editTextWidthSnapshot = editTextWidth;
+        adWidth = Integer.valueOf(editTextWidthSnapshot.getText().toString());
+        final EditText editTextHeightSnapshot = editTextHeight;
+        adHeight = Integer.valueOf(editTextHeightSnapshot.getText().toString());
 
         if (adWidth == 0) {//最大宽度
             adWidth = screenWidthAsIntDips(this) - 20;//减20因为容器有个margin 10dp//340
@@ -168,11 +179,13 @@ public class NativeAdUnifiedActivity extends Activity {
         }
 
         userID++;
-        if (windNativeAd == null) {
-            windNativeAd = new WMNativeAd(this, new WMNativeAdRequest(placementId, String.valueOf(userID), null));
+        WMNativeAd windNativeAdCurrentSnapshot = windNativeAd;
+        if (windNativeAdCurrentSnapshot == null) {
+            windNativeAdCurrentSnapshot = new WMNativeAd(this, new WMNativeAdRequest(placementId, String.valueOf(userID), null));
+            windNativeAd = windNativeAdCurrentSnapshot;
         }
 
-        windNativeAd.setAutoLoadListener(new WMAutoAdLoadListener() {
+        windNativeAdCurrentSnapshot.setAutoLoadListener(new WMAutoAdLoadListener() {
             @Override
             public void onAutoAdLoadSuccess(String placementId) {
                 logCallBack("onAutoAdLoadSuccess", "" );
@@ -180,15 +193,17 @@ public class NativeAdUnifiedActivity extends Activity {
 
             @Override
             public void onAutoAdLoadFail(WindMillError error, String placementId) {
-                logCallBack("onAutoAdLoadFail", windNativeAd.getLoadFailMessages() + ":" + placementId);
+                final WMNativeAd windNativeAdSnapshot = windNativeAd;
+                logCallBack("onAutoAdLoadFail", windNativeAdSnapshot.getLoadFailMessages() + ":" + placementId);
             }
         });
 
-        windNativeAd.setNativeAdLoadListener(new WMNativeAdLoadListener() {
+        windNativeAdCurrentSnapshot.setNativeAdLoadListener(new WMNativeAdLoadListener() {
             @Override
             public void onError(WindMillError windMillError, String s) {
-                Log.d("lance", "onError:" + windNativeAd.getLoadFailMessages() + ":" + placementId + " " + windMillError);
-                logCallBack("onError", windNativeAd.getLoadFailMessages() + ":" + placementId);
+                final WMNativeAd windNativeAdSnapshot = windNativeAd;
+                Log.d("lance", "onError:" + windNativeAdSnapshot.getLoadFailMessages() + ":" + placementId + " " + windMillError);
+                logCallBack("onError", windNativeAdSnapshot.getLoadFailMessages() + ":" + placementId);
                 Toast.makeText(NativeAdUnifiedActivity.this, "onError", Toast.LENGTH_SHORT).show();
             }
 
@@ -202,34 +217,37 @@ public class NativeAdUnifiedActivity extends Activity {
                 }
             }
         });
-        windNativeAd.loadAd(DEFAULT_LOAD_COUNT);
+        windNativeAdCurrentSnapshot.loadAd(DEFAULT_LOAD_COUNT);
 
     }
 
     private void showNativeAd() {
         Log.d("lance", "-----------showNativeAd-----------");
-        if (nativeAdDataList != null && nativeAdDataList.size() > 0) {
-            WMNativeAdData nativeAdData = nativeAdDataList.get(0);
+        final List<WMNativeAdData> nativeAdDataListSnapshot = this.nativeAdDataList;
+        if (nativeAdDataListSnapshot != null && nativeAdDataListSnapshot.size() > 0) {
+            WMNativeAdData nativeAdData = nativeAdDataListSnapshot.get(0);
             prepareNativeData(nativeAdData);
             if (nativeAdData.isExpressAd()) {//模版广告
                 nativeAdData.render();//onRenderSuccess
                 View expressAdView = nativeAdData.getExpressAdView();
                 //媒体最终将要展示广告的容器
-                if (adContainer != null) {
+                final ViewGroup adContainerSnapshot = this.adContainer;
+                if (adContainerSnapshot != null) {
                     if (expressAdView != null) {
-                        adContainer.removeAllViews();
-                        adContainer.addView(expressAdView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                        adContainerSnapshot.removeAllViews();
+                        adContainerSnapshot.addView(expressAdView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                     }
                 }
             } else {//自渲染广告
                 NativeAdDemoRender nativeAdDemoRender = new NativeAdDemoRender();
                 View adView = nativeAdDemoRender.getAdView(this, nativeAdData);
-                if (adContainer != null) {
+                final ViewGroup adContainerSnapshot = this.adContainer;
+                if (adContainerSnapshot != null) {
                     if (adView.getParent() != null) {
                         ViewGroup root = (ViewGroup) adView.getParent();
                         root.removeView(adView);
                     }
-                    adContainer.addView(adView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    adContainerSnapshot.addView(adView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 }
             }
         }
@@ -257,12 +275,13 @@ public class NativeAdUnifiedActivity extends Activity {
                 runOnUiThread(() -> {
                     logCallBack("onADRenderSuccess", "");
                     Log.d("lance", "onADRenderSuccess: " + adInfo + "， width : " + width + "， height : " + height);
-                    if (adContainer != null) {
-                        adContainer.removeAllViews();
+                    final ViewGroup adContainerSnapshot = adContainer;
+                    if (adContainerSnapshot != null) {
+                        adContainerSnapshot.removeAllViews();
                         RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT,
                                 RelativeLayout.LayoutParams.MATCH_PARENT);
                         layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT);
-                        adContainer.addView(view, layoutParams);
+                        adContainerSnapshot.addView(view, layoutParams);
                     }
                 });
             }
@@ -355,8 +374,9 @@ public class NativeAdUnifiedActivity extends Activity {
 
             @Override
             public void onSelected(int position, String value, boolean enforce) {
-                if (adContainer != null) {
-                    adContainer.removeAllViews();
+                final ViewGroup adContainerSnapshot = adContainer;
+                if (adContainerSnapshot != null) {
+                    adContainerSnapshot.removeAllViews();
                 }
                 Log.d("lance", "不喜欢原因: " + value);
             }
@@ -372,15 +392,17 @@ public class NativeAdUnifiedActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (nativeAdDataList != null && !nativeAdDataList.isEmpty()) {
-            for (WMNativeAdData ad : nativeAdDataList) {
+        final List<WMNativeAdData> nativeAdDataListSnapshot = this.nativeAdDataList;
+        if (nativeAdDataListSnapshot != null && !nativeAdDataListSnapshot.isEmpty()) {
+            for (WMNativeAdData ad : nativeAdDataListSnapshot) {
                 if (ad != null) {
                     ad.destroy();
                 }
             }
         }
-        if (windNativeAd != null) {
-            windNativeAd.destroy();
+        final WMNativeAd windNativeAdSnapshot = this.windNativeAd;
+        if (windNativeAdSnapshot != null) {
+            windNativeAdSnapshot.destroy();
         }
     }
 
@@ -402,8 +424,9 @@ public class NativeAdUnifiedActivity extends Activity {
                 break;
             }
         }
-        if (adapter != null) {
-            adapter.notifyDataSetChanged();
+        final ExpandAdapter adapterSnapshot = this.adapter;
+        if (adapterSnapshot != null) {
+            adapterSnapshot.notifyDataSetChanged();
         }
     }
 
